@@ -1,0 +1,39 @@
+name: Build unsigned IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-14
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Toolchain info
+        run: |
+          xcodebuild -version
+          sw_vers
+          command -v xcodegen || brew install xcodegen
+          xcodegen --version
+
+      - name: Build unsigned IPA
+        run: |
+          chmod +x scripts/ios/build_sideload_ipa.sh
+          scripts/ios/build_sideload_ipa.sh "$RUNNER_TEMP/out"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOTO-GPS-unsigned-IPA
+          path: |
+            ${{ runner.temp }}/out/*.ipa
+            ${{ runner.temp }}/out/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
