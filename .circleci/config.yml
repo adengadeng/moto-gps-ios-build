@@ -4,7 +4,7 @@ jobs:
   ipa:
     macos:
       xcode: 16.0.0
-    resource_class: m4pro.medium
+    resource_class: macos.m1.medium.gen1
     steps:
       - checkout
       - run:
